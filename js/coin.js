@@ -18,7 +18,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 opacity: 1;
             }
             100% {
-                transform: translateY(110vh) rotateX(720deg) rotateY(1080deg) rotateZ(360deg);
+                transform: translateY(115vh) rotateX(720deg) rotateY(1080deg) rotateZ(360deg);
                 opacity: 0;
             }
         }
@@ -42,7 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
             position: relative;
             transform-style: preserve-3d;
         }
-        /* Слои объёмного золотого ребра (толщина 18px) */
+        /* Слои объёмного золотого ребра главной монеты */
         .vg-coin-layer {
             position: absolute;
             width: 100%;
@@ -65,7 +65,6 @@ document.addEventListener("DOMContentLoaded", () => {
             background-size: cover;
             background-position: center;
             border: 3px solid #ffd700;
-            /* Свечение привязано к самим граням — крутится вместе с монеткой! */
             animation: coinFaceGlow 3.2s ease-in-out infinite;
         }
         .vg-coin-front {
@@ -77,14 +76,23 @@ document.addEventListener("DOMContentLoaded", () => {
             transform: rotateY(180deg) translateZ(9px);
         }
 
-        /* Объёмные 3D-монетки в дожде */
-        .vg-rain-drop {
+        /* 3D-сцена для падающего дождя (даёт настоящий объём в полёте!) */
+        .vg-rain-stage {
             position: fixed;
-            top: -80px;
-            width: 44px;
-            height: 44px;
-            z-index: 9999;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
             pointer-events: none;
+            z-index: 9999;
+            perspective: 900px;
+            overflow: hidden;
+        }
+        .vg-rain-drop {
+            position: absolute;
+            top: -80px;
+            width: 46px;
+            height: 46px;
             transform-style: preserve-3d;
             animation-name: fallRainCoin3D;
             animation-timing-function: linear;
@@ -95,8 +103,13 @@ document.addEventListener("DOMContentLoaded", () => {
             width: 100%;
             height: 100%;
             border-radius: 50%;
-            background: #b8860b;
-            transform: translateZ(0px);
+            background: repeating-linear-gradient(
+                90deg,
+                #ffd700 0px,
+                #996515 2px,
+                #ffe866 4px
+            );
+            border: 1px solid #8a6200;
         }
         .vg-rain-face {
             position: absolute;
@@ -104,18 +117,18 @@ document.addEventListener("DOMContentLoaded", () => {
             height: 100%;
             border-radius: 50%;
             border: 2px solid #ffd700;
-            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.55);
             background-size: cover;
             background-position: center;
             backface-visibility: hidden;
         }
         .vg-rain-front {
             background-image: url('images/coin-front.png');
-            transform: translateZ(3px);
+            transform: translateZ(4px);
         }
         .vg-rain-back {
             background-image: url('images/coin-back.png');
-            transform: rotateY(180deg) translateZ(3px);
+            transform: rotateY(180deg) translateZ(4px);
         }
 
         @media (max-width: 768px) {
@@ -126,14 +139,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 left: 15px;
             }
             .vg-rain-drop {
-                width: 32px;
-                height: 32px;
+                width: 34px;
+                height: 34px;
             }
         }
     `;
     document.head.appendChild(style);
 
-    // Собираем главную 3D-монетку с толстым ребром (18 слоёв)
+    // Главная 3D-монетка в левом верхнем углу
     const container = document.createElement('div');
     container.id = 'coin-container';
     container.title = 'Нажми на меня';
@@ -154,7 +167,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const coinMesh = document.getElementById('vg-coin-mesh');
 
-    // Плавное вращение и ускорение от прокрутки
+    // Вращение и ускорение при прокрутке
     let angle = 0;
     let baseSpeed = 1.1;
     let targetSpeed = baseSpeed;
@@ -176,37 +189,43 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     animate();
 
-    // Дождь из 110 двусторонних объёмных 3D-монет при клике
+    // Дождь из 95 объёмных 3D-монет с толстым ребром при клике
     let isRaining = false;
 
     function spawnCoinsRain() {
         if (isRaining) return;
         isRaining = true;
 
-        const drops = [];
-        for (let i = 0; i < 110; i++) {
+        const rainStage = document.createElement('div');
+        rainStage.className = 'vg-rain-stage';
+        document.body.appendChild(rainStage);
+
+        // Собираем 7 слоёв золотого гурта для каждой падающей монеты
+        let miniEdges = '';
+        for (let z = -3; z <= 3; z += 1) {
+            miniEdges += `<div class="vg-rain-edge" style="transform: translateZ(${z}px);"></div>`;
+        }
+
+        for (let i = 0; i < 95; i++) {
             const fallingCoin = document.createElement('div');
             fallingCoin.className = 'vg-rain-drop';
             fallingCoin.innerHTML = `
-                <div class="vg-rain-edge" style="transform: translateZ(-2px);"></div>
-                <div class="vg-rain-edge" style="transform: translateZ(0px);"></div>
-                <div class="vg-rain-edge" style="transform: translateZ(2px);"></div>
+                ${miniEdges}
                 <div class="vg-rain-face vg-rain-front"></div>
                 <div class="vg-rain-face vg-rain-back"></div>
             `;
             
-            fallingCoin.style.left = (Math.random() * 98) + 'vw';
+            fallingCoin.style.left = (Math.random() * 96) + 'vw';
             const duration = 2.2 + Math.random() * 2;
             const delay = Math.random() * 1.4;
             fallingCoin.style.animationDuration = duration + 's';
             fallingCoin.style.animationDelay = delay + 's';
 
-            document.body.appendChild(fallingCoin);
-            drops.push(fallingCoin);
+            rainStage.appendChild(fallingCoin);
         }
 
         setTimeout(() => {
-            drops.forEach(d => d.remove());
+            rainStage.remove();
             isRaining = false;
         }, 4800);
     }
