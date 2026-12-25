@@ -9,16 +9,21 @@ document.addEventListener("DOMContentLoaded", () => {
                 box-shadow: inset 0 0 10px rgba(0,0,0,0.6), 0 0 24px rgba(255, 215, 0, 0.8), 0 0 42px rgba(229, 9, 20, 0.45);
             }
         }
+             
+       /* НОВЫЙ ВАРИАНТ ПАДЕНИЯ (БЕЗ ПЕРЕВОРОТА ВВЕРХ НОГАМИ): */
         @keyframes fallRainCoin3D {
             0% {
-                transform: translateY(-100px) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+                transform: translateY(-100px) rotateY(0deg) rotateZ(-10deg);
                 opacity: 1;
+            }
+            50% {
+                transform: translateY(50vh) rotateY(540deg) rotateZ(10deg);
             }
             85% {
                 opacity: 1;
             }
             100% {
-                transform: translateY(115vh) rotateX(720deg) rotateY(1080deg) rotateZ(360deg);
+                transform: translateY(115vh) rotateY(1080deg) rotateZ(-10deg);
                 opacity: 0;
             }
         }
