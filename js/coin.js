@@ -1,3 +1,15 @@
+// Автоматическая установка единого фавикона qw.png на все страницы
+(function () {
+    document.querySelectorAll("link[rel*='icon']").forEach(el => el.remove());
+    ['icon', 'shortcut icon', 'apple-touch-icon'].forEach(relType => {
+        const link = document.createElement('link');
+        link.rel = relType;
+        link.href = 'images/qw.png';
+        document.head.appendChild(link);
+    });
+})();
+
+
 document.addEventListener("DOMContentLoaded", () => {
     const style = document.createElement('style');
     style.textContent = `
